@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>향 테스트</title>
+<style>
+body{margin:0;font-family:-apple-system, BlinkMacSystemFont, sans-serif;background:linear-gradient(#fff0f5,#ffe4ec);text-align:center}
+.hero{height:100vh;background:#f8c8d8;display:flex;flex-direction:column;justify-content:center;color:white}
+button{padding:14px 28px;border:none;border-radius:30px;background:#ff6fa1;color:white;font-size:16px;margin-top:20px}
+.quiz,.result{display:none;padding:20px}
+.answer{display:block;margin:12px auto;padding:15px;width:80%;background:white;border-radius:20px;font-size:16px}
+</style>
+</head>
+<body>
+
+<div class="hero" id="hero">
+<h1>나에게 어울리는 향 테스트</h1>
+<p>간단한 질문으로 나의 향을 찾아보세요</p>
+<button onclick="start()">테스트 시작</button>
+</div>
+
+<div class="quiz" id="quiz"></div>
+<div class="result" id="result"></div>
+
+<script>
+var questions = [];
+for(var i=1;i<=20;i++){
+questions.push({
+q:"Q"+i+". 당신의 성향은?",
+a:[
+["밝고 활발하다","citrus"],
+["감성적이다","floral"],
+["귀엽다","sweet"],
+["차분하다","woody"]
+]
+});
+}
+
+var current=0;
+var score={citrus:0,floral:0,sweet:0,woody:0};
+
+function start(){
+document.getElementById("hero").style.display="none";
+document.getElementById("quiz").style.display="block";
+showQ();
+}
+
+function showQ(){
+var q=questions[current];
+var container=document.getElementById("quiz");
+container.innerHTML="";
+
+var title=document.createElement("h2");
+title.innerText=q.q;
+container.appendChild(title);
+
+for(var i=0;i<q.a.length;i++){
+var btn=document.createElement("button");
+btn.className="answer";
+btn.innerText=q.a[i][0];
+btn.onclick=(function(type){
+return function(){ans(type);};
+})(q.a[i][1]);
+container.appendChild(btn);
+}
+}
+
+function ans(type){
+score[type]++;
+current++;
+
+if(current<questions.length){
+showQ();
+}else{
+showResult();
+}
+}
+
+function showResult(){
+document.getElementById("quiz").style.display="none";
+document.getElementById("result").style.display="block";
+
+var max="citrus";
+for(var key in score){
+if(score[key]>score[max]) max=key;
+}
+
+var data={
+citrus:"상큼하고 밝은 향",
+floral:"부드럽고 따뜻한 향",
+sweet:"달콤하고 사랑스러운 향",
+woody:"차분하고 깊은 향"
+};
+
+var res=document.getElementById("result");
+res.innerHTML="";
+
+var h=document.createElement("h1");
+h.innerText="테스트 결과";
+res.appendChild(h);
+
+var p=document.createElement("p");
+p.innerText=data[max];
+res.appendChild(p);
+
+var btn=document.createElement("button");
+btn.innerText="다시하기";
+btn.onclick=function(){location.reload();};
+res.appendChild(btn);
+}
+</script>
+
+</body>
+</html>
